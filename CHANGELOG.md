@@ -1,3 +1,5 @@
+## [3.3.24](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.23...v3.3.24) (2026-11-29)
+
 ## [3.3.23](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.22...v3.3.23) (2026-11-13)
 
 
