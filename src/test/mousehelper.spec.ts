@@ -222,6 +222,8 @@ describe('MouseHelper.getFramebufferPosition maps the pointer onto the remote fr
     canvas.width = fbW
     canvas.height = fbH
     if (objectFit != '') canvas.style.objectFit = objectFit
+    // Computed style only resolves for elements in the document
+    document.body.appendChild(canvas)
     canvas.getBoundingClientRect = () => ({
       ...box,
       right: box.left + box.width,
@@ -235,6 +237,10 @@ describe('MouseHelper.getFramebufferPosition maps the pointer onto the remote fr
     return new MouseHelper(desktop, new Communicator(), 0)
   }
   const at = (clientX: number, clientY: number): MouseEvent => new MouseEvent('mousemove', { clientX, clientY })
+
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
 
   it('1:1 at the page origin', () => {
     expect(
