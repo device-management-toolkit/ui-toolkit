@@ -1,3 +1,10 @@
+## [3.3.26](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.25...v3.3.26) (2026-11-30)
+
+
+### Bug Fixes
+
+* **kvm:** map mouse to framebuffer via on-screen box, honour object fit ([#1860](https://github.com/device-management-toolkit/ui-toolkit/issues/1860)) ([a9d651b](https://github.com/device-management-toolkit/ui-toolkit/commit/a9d651b3b01e0e6563ab832c2e019f77b6ea0a7c))
+
 ## [3.3.25](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.24...v3.3.25) (2026-11-30)
 
 
