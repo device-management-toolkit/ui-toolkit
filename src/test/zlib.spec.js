@@ -340,3 +340,21 @@ describe('test zlib library', () => {
     expect(zlib.common_initialized).toEqual(true)
   })
 })
+
+describe('zlib fixed Huffman tables', () => {
+  it('should inflate a fixed Huffman stream without using eval (CSP script-src without unsafe-eval)', async () => {
+    const nodeZlib = await import('node:zlib')
+    const text = 'hello hello hello KVM'
+    const compressed = nodeZlib.deflateSync(Buffer.from(text), { strategy: nodeZlib.constants.Z_FIXED })
+    const evalSpy = vi.spyOn(globalThis, 'eval').mockImplementation(() => {
+      throw new EvalError('eval is blocked by CSP')
+    })
+    try {
+      const stream = zlib.inflateInit(15)
+      expect(stream.inflate(compressed.toString('latin1'))).toEqual(text)
+      expect(evalSpy).not.toHaveBeenCalled()
+    } finally {
+      evalSpy.mockRestore()
+    }
+  })
+})
