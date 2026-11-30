@@ -1,3 +1,12 @@
+## [3.3.25](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.24...v3.3.25) (2026-11-30)
+
+
+### Bug Fixes
+
+* **kvm:** stop session when FileReader data processing throws ([#1918](https://github.com/device-management-toolkit/ui-toolkit/issues/1918)) ([8e70254](https://github.com/device-management-toolkit/ui-toolkit/commit/8e70254164c458f4492f479b32674f51fc57361d)), closes [device-management-toolkit/mps#2472](https://github.com/device-management-toolkit/mps/issues/2472)
+
+## [3.3.24](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.23...v3.3.24) (2026-11-29)
+
 ## [3.3.23](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.22...v3.3.23) (2026-11-13)
 
 
