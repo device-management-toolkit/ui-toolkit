@@ -6,7 +6,7 @@ import { Desktop, TypeConverter } from '../../core'
 import {} from '../../core/Converter'
 import { isTruthy } from '../../core/Utilities/UtilityMethods'
 
-import ZLIB from '../../core/zlib/zlib'
+import { ZlibInflator } from '../../core/Utilities/ZlibInflator'
 
 class AmtDesktop2 extends Desktop {
   rotation: number
@@ -58,7 +58,7 @@ class AmtDesktop2 extends Desktop {
 
   constructor() {
     super()
-    this.inflate = ZLIB.inflateInit([15])
+    this.inflate = new ZlibInflator()
     this.bpp = 1
     this.kvmDataSupported = false
     this.onKvmDataAck = -1

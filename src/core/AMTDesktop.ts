@@ -6,7 +6,7 @@
 import { Desktop } from './Desktop'
 import { TypeConverter } from '../core/Converter'
 import { isTruthy } from './Utilities/UtilityMethods'
-import ZLIB from '../core/zlib/zlib'
+import { ZlibInflator } from './Utilities/ZlibInflator'
 /**
  * AMTDesktop represents the Desktop on the browser. Constructed using the canvas context.
  */
@@ -29,7 +29,7 @@ export class AMTDesktop extends Desktop {
   spare: any
   sparecache: any
   frameRateDelay: number
-  inflate: any
+  inflate: ZlibInflator
   holding: boolean
   canvasCtx: any
   tcanvas: any
@@ -63,7 +63,7 @@ export class AMTDesktop extends Desktop {
    */
   constructor(ctx: any) {
     super()
-    this.inflate = ZLIB.inflateInit(15)
+    this.inflate = new ZlibInflator()
     this.bpp = 1
     this.state = 0
     this.focusMode = 0
