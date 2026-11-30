@@ -172,7 +172,7 @@ export class AMTRedirector implements ICommunicator {
       this.fileReaderInUse = false
       this.fileReaderAcc = []
       this.stop()
-      this.onError()
+      this.onError?.()
       return false
     }
   }

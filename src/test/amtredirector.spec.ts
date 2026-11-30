@@ -208,4 +208,31 @@ describe('Test AMT redirector class', () => {
     expect(redirector.fileReaderInUse).toEqual(false)
     expect(redirector.fileReaderAcc).toEqual([])
   })
+  it('should stop without throwing when FileReader data processing throws and no onError is set', () => {
+    const close = vi.fn()
+    class FakeWebSocket {
+      readyState = 1
+      onopen: any
+      onmessage: any
+      onclose: any
+      close = close
+      send = vi.fn()
+    }
+    redirector = new AMTRedirector({ ...config, protocol: 2, fr: {} as any })
+    redirector.onNewState = vi.fn()
+    redirector.onStateChanged = vi.fn()
+    redirector.onProcessData = () => {
+      throw new Error('Invalid tile size')
+    }
+    redirector.start(FakeWebSocket as any)
+    redirector.connectState = 1
+    redirector.fileReaderInUse = true
+
+    const onload = (redirector.fileReader as any).onload
+    expect(() => onload({ target: { result: 'kvm data' } })).not.toThrow()
+
+    expect(redirector.onStateChanged).toHaveBeenLastCalledWith(redirector, 0)
+    expect(close).toHaveBeenCalled()
+    expect(redirector.fileReaderInUse).toEqual(false)
+  })
 })
