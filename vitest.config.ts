@@ -10,12 +10,10 @@ const isCI = /^(true|1)$/i.test(process.env.CI ?? '')
 
 export default defineConfig({
   test: {
-    // Mirrors the previous jest `testMatch`. The `.spec.js` entry is required
-    // for src/test/zlib.spec.js, which exercises the vendored CJS zlib module.
+    // Mirrors the previous jest `testMatch`.
     include: [
       'src/test/**/*.test.ts',
-      'src/test/**/*.spec.ts',
-      'src/test/**/*.spec.js'
+      'src/test/**/*.spec.ts'
     ],
     // The suite relied on jest's implicit globals (via @types/jest) for
     // `describe`/`it`/`expect`/`beforeEach`. Enabling globals preserves that

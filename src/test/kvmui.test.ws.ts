@@ -12,7 +12,7 @@ import { isTruthy } from '../core/Utilities/UtilityMethods'
 
 import FileReader from 'filereader'
 import WebSocket from 'ws'
-import ZLIB from '../core/zlib/zlib'
+import { ZlibInflator } from '../core/Utilities/ZlibInflator'
 import { type RedirectorConfig } from '../core/AMTRedirector'
 
 class AmtDesktop extends Desktop {
@@ -65,7 +65,7 @@ class AmtDesktop extends Desktop {
 
   constructor() {
     super()
-    this.inflate = ZLIB.inflateInit(15)
+    this.inflate = new ZlibInflator()
     this.bpp = 1
     this.state = 0
     this.focusMode = 0
