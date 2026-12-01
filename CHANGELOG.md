@@ -1,3 +1,10 @@
+## [3.3.27](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.26...v3.3.27) (2026-12-01)
+
+
+### Bug Fixes
+
+* **kvm:** replace vendored zlib port with pako ([#1936](https://github.com/device-management-toolkit/ui-toolkit/issues/1936)) ([f90b1a4](https://github.com/device-management-toolkit/ui-toolkit/commit/f90b1a41bee091e1acad41d20ee82a14b7292eed))
+
 ## [3.3.26](https://github.com/device-management-toolkit/ui-toolkit/compare/v3.3.25...v3.3.26) (2026-11-30)
 
 
