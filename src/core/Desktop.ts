@@ -48,7 +48,6 @@ class Desktop implements IModule {
   lastMouseX2: number
   noMouseRotate: boolean
   protocol: Protocol
-  ZLIB: any
   lastMouseMoveTime: number
 
   processData(data: string): any {}

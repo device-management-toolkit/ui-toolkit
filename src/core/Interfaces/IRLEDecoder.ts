@@ -5,7 +5,7 @@
  **********************************************************************/
 
 /**
- * Interface for handling ZRLE decoding. Uses ZLIB.
+ * Interface for handling ZRLE decoding. The zlib data is inflated with pako (see ZlibInflator).
  */
 interface IRLEDecoder {
   Decode: (

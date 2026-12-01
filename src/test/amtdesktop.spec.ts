@@ -45,6 +45,8 @@ describe('Test AMTDesktop', () => {
     desktop = new AMTDesktop(canvasCtx)
   })
   it('Test start function in AMTDesktop', () => {
+    const resetSpy = vi.spyOn(desktop.inflate, 'inflateReset')
+
     // test start function
     desktop.start()
 
@@ -52,7 +54,7 @@ describe('Test AMTDesktop', () => {
     expect(desktop.state).toBe(0)
     expect(desktop.onKvmDataAck).toBe(-1)
     expect(desktop.kvmDataSupported).toBe(false)
-    expect(desktop.inflate.state.mode).toBe(0)
+    expect(resetSpy).toHaveBeenCalled()
   })
 
   it('Test onSendKvmData function in AMTDesktop with onKvmDataAck as false', () => {
