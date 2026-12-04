@@ -37,29 +37,25 @@ export class DataProcessor implements IDataProcessor {
   processData(data: string): any {
     if (!isTruthy(data)) return
     this.acc += data
-    let cmdSize: number
-    console.debug(`Process Data ACC length:  ${this.acc.length}`)
-    while (this.acc.length > 0) {
+    let consumed = 0
+    while (consumed < this.acc.length) {
       if (
         this.parent.state === 4 &&
-        this.acc.charCodeAt(0) === 0 &&
-        this.acc.length >= 4 &&
-        this.acc.charCodeAt(2) === 0 &&
-        this.acc.charCodeAt(3) === 0 &&
+        this.acc.length - consumed >= 4 &&
+        this.acc.charCodeAt(consumed) === 0 &&
+        this.acc.charCodeAt(consumed + 2) === 0 &&
+        this.acc.charCodeAt(consumed + 3) === 0 &&
         this.parent.frameRequests?.complete() === true
       ) {
-        this.acc = this.acc.substring(4)
+        consumed += 4
         continue
       }
-      const stateProcessor: IStateProcessor = this.stateProcessorFac.getProcessor(this.parent.state)
-      const prevState = this.parent.state
-      cmdSize = stateProcessor.processState(this.acc)
-      console.debug(`State  ${prevState}  Processed. cmdSize returned ${cmdSize}`)
-      if (cmdSize === 0) return
-      console.debug('before acc ', this.acc)
-      this.acc = this.acc.substring(cmdSize)
-      console.debug(`remaining acc  ${this.acc.length} command size: ${cmdSize} new parent state: ${this.parent.state}`)
+      const processor = this.stateProcessorFac.getProcessor(this.parent.state)
+      const size = processor.processState(consumed === 0 ? this.acc : this.acc.substring(consumed))
+      if (size === 0) break
+      consumed += size
     }
+    if (consumed !== 0) this.acc = this.acc.substring(consumed)
   }
 
   updateRFBState(state: number): void {

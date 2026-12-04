@@ -50,3 +50,102 @@ export function frameUpdate(rects: number[][]): number[] {
     ...rects.flat()
   ]
 }
+
+/**
+ * Minimal WebSocket stand-in that records sent frames and lets tests push server data.
+ */
+export class FakeWebSocket {
+  static instances: FakeWebSocket[] = []
+  readyState = 0
+  binaryType = 'blob'
+  sent: Uint8Array[] = []
+  onopen: (() => void) | null = null
+  onmessage: ((e: { data: ArrayBuffer | string }) => void) | null = null
+  onclose: (() => void) | null = null
+  closed = false
+
+  constructor(
+    readonly url: string,
+    readonly protocols?: string | string[]
+  ) {
+    FakeWebSocket.instances.push(this)
+  }
+
+  static get last(): FakeWebSocket {
+    return FakeWebSocket.instances[FakeWebSocket.instances.length - 1]
+  }
+
+  send(data: Uint8Array): void {
+    this.sent.push(new Uint8Array(data))
+  }
+
+  close(): void {
+    this.closed = true
+    this.readyState = 3
+  }
+
+  open(): void {
+    this.readyState = 1
+    this.onopen?.()
+  }
+
+  receive(...chunks: (number[] | Uint8Array)[]): void {
+    for (const c of chunks) this.onmessage?.({ data: new Uint8Array(c).buffer })
+  }
+}
+
+/** Redirection handshake replies that bring a receiver to the RFB stage (digest auth, relay does the math) */
+export const redirectionHandshake = {
+  startReply: [
+    0x11,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  authQueryReply: [
+    0x14,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    4
+  ],
+  authSuccess: [
+    0x14,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0
+  ],
+  kvmStarted: [
+    0x41,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}
+
+export function last<T>(items: T[]): T {
+  return items[items.length - 1]
+}
