@@ -6,6 +6,7 @@
 import { type ICommunicator } from '../Interfaces/ICommunicator'
 import { type Desktop } from '../Desktop'
 import { TypeConverter } from '../Converter'
+import { InputThrottler } from './InputThrottler'
 import { ImageHelper } from './ImageHelper'
 import { isTruthy } from './UtilityMethods'
 
@@ -16,6 +17,7 @@ export class MouseHelper {
   parent: Desktop
   comm: ICommunicator
   MouseInputGrab: boolean
+  private readonly moves: InputThrottler
   lastEvent: any
   debounceTime: number
   mouseClickCompleted: boolean
@@ -25,6 +27,9 @@ export class MouseHelper {
     this.parent = parent
     this.comm = comm
     this.debounceTime = debounceTime
+    this.moves = new InputThrottler((bytes) => {
+      if (this.parent.state >= 4) this.comm.send(String.fromCharCode(...bytes))
+    }, debounceTime)
     this.mouseClickCompleted = true
     this.lastEvent = null
   }
@@ -35,6 +40,7 @@ export class MouseHelper {
   }
 
   UnGrabMouseInput(): any {
+    this.moves.clear()
     if (!this.MouseInputGrab) return
     const c = this.parent.canvasCtx.canvas
     c.onmousemove = null
@@ -67,11 +73,11 @@ export class MouseHelper {
       this.parent.lastMouseX = this.parent.lastMouseX2
     }
 
-    this.comm.send(
+    const packet =
       String.fromCharCode(5, this.parent.buttonmask) +
-        TypeConverter.ShortToStr(this.parent.lastMouseX) +
-        TypeConverter.ShortToStr(this.parent.lastMouseY)
-    )
+      TypeConverter.ShortToStr(this.parent.lastMouseX) +
+      TypeConverter.ShortToStr(this.parent.lastMouseY)
+    this.moves.push(Uint8Array.from(packet, (character) => character.charCodeAt(0)))
 
     // Update focus area if we are in focus mode
     this.parent.setDeskFocus('DeskFocus', this.parent.focusMode)
