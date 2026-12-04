@@ -56,9 +56,14 @@ scope.onmessage = ({ data }) => {
     desktop = workerDesktop
     processor = new DataProcessor(socket, workerDesktop)
     workerDesktop.start()
+    workerDesktop.frameRequests?.setHidden(data.hidden)
     return
   }
   if (data.session !== session) return
+  if (data.type === 'visibility') {
+    desktop?.frameRequests?.setHidden(data.hidden)
+    return
+  }
   if (data.type === 'stop') {
     desktop?.onStateChange(0)
     desktop = null

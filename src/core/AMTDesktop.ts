@@ -91,6 +91,7 @@ export class AMTDesktop extends Desktop {
   onStateChange(state: number): void {
     console.log(`state change in AMTDesktop: ${state}`)
     if (state === 0) {
+      this.frameRequests?.stop()
       // Clear Canvas
       this.canvasCtx.fillStyle = '#FFFFFF'
       this.canvasCtx.fillRect(0, 0, this.canvasCtx.canvas.width, this.canvasCtx.canvas.width)
@@ -98,6 +99,7 @@ export class AMTDesktop extends Desktop {
   }
 
   start(): void {
+    this.frameRequests?.stop()
     console.log('Starting desktop here')
     this.state = 0
     this.inflate.inflateReset()

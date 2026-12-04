@@ -82,11 +82,13 @@ class Encoding implements IStateProcessor {
           this.parent.rheight =
           this.parent.height =
             height
-        this.wsSocket.send(
-          String.fromCharCode(3, 0, 0, 0, 0, 0) +
-            TypeConverter.ShortToStr(this.parent.width) +
-            TypeConverter.ShortToStr(this.parent.height)
-        ) // FramebufferUpdateRequest
+        if (this.parent.frameRequests?.resize(width, height) !== true) {
+          this.wsSocket.send(
+            String.fromCharCode(3, 0, 0, 0, 0, 0) +
+              TypeConverter.ShortToStr(this.parent.width) +
+              TypeConverter.ShortToStr(this.parent.height)
+          )
+        }
         cmdSize = 12
         if (this.parent.onScreenSizeChange != null) {
           this.parent.onScreenSizeChange(this.parent.ScreenWidth, this.parent.ScreenHeight)
@@ -153,6 +155,7 @@ class Encoding implements IStateProcessor {
       if (--this.parent.state === 100) {
         console.debug('Frame completed. Update state and request new frame')
         this.updateRFBState(4)
+        if (this.parent.frameRequests?.complete() === true) return cmdSize
         const sendRefreshCallback = (): any => {
           CommsHelper.sendRefresh(this.parent, this.wsSocket)
         }
