@@ -7,6 +7,7 @@ import { Desktop } from './Desktop'
 import { TypeConverter } from '../core/Converter'
 import { isTruthy } from './Utilities/UtilityMethods'
 import { ZlibInflator } from './Utilities/ZlibInflator'
+import { FramePixels } from './ImageData/FramePixels'
 /**
  * AMTDesktop represents the Desktop on the browser. Constructed using the canvas context.
  */
@@ -55,6 +56,7 @@ export class AMTDesktop extends Desktop {
   setDeskFocus: (el: string, focusmode: number) => void
   getDeskFocus: (el: string) => any
 
+  readonly framePixels = new FramePixels()
   protocol = 2
 
   /**
