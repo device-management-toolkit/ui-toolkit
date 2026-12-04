@@ -309,3 +309,25 @@ describe('MouseHelper.getFramebufferPosition maps the pointer onto the remote fr
   })
 
 })
+
+it('turns a trackpad gesture into a wheel press and release while preserving held buttons', () => {
+  const comm = new Communicator()
+  const send = vi.spyOn(comm, 'send')
+  const desktop = new AmtDesktop()
+  desktop.state = 4
+  desktop.buttonmask = 1
+  const mouse = new MouseHelper(desktop, comm, 0)
+  const scroll = {
+    pageX: 20,
+    pageY: 20,
+    deltaMode: 0,
+    deltaY: -50,
+    preventDefault: vi.fn(),
+    stopPropagation: vi.fn()
+  } as unknown as WheelEvent
+  mouse.wheel(scroll)
+  expect(send).not.toHaveBeenCalled()
+  mouse.wheel(scroll)
+  expect(send.mock.calls.map(([packet]) => packet.charCodeAt(1))).toEqual([9, 1])
+  expect(desktop.buttonmask).toBe(1)
+})
