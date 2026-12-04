@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
+import { type FramePresentation } from './FramePresentation'
 import { getPixelLut, type BytesPerPixel } from './PixelFormat'
 
 /** Reuse one RGBA surface for normal, unrotated decoding and upload each tile as before. */
@@ -48,8 +49,11 @@ export class FramePixels {
     this.pixels[this.offset + row * this.imageWidth + (index % this.tileWidth)] = this.lut[value]
   }
 
-  present(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-    if (this.image != null) ctx.putImageData(this.image, 0, 0, x, y, this.tileWidth, this.tileHeight)
+  present(ctx: CanvasRenderingContext2D, x: number, y: number, presentation?: FramePresentation): void {
+    const image = this.image
+    if (image != null && presentation?.put(ctx, image, 0, 0, x, y, this.tileWidth, this.tileHeight) !== true) {
+      ctx.putImageData(image, 0, 0, x, y, this.tileWidth, this.tileHeight)
+    }
     this.finish()
   }
 

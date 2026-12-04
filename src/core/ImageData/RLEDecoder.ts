@@ -60,7 +60,12 @@ class RLEDecoder implements IRLEDecoder {
       y = ImageHelper.rotY(this.parent, x, y)
       x = xx
 
-      this.parent.canvasCtx.fillRect(x, y, width, height)
+      if (
+        this.parent.rotation !== 0 ||
+        this.parent.framePresentation?.fill(this.parent.canvasCtx, x, y, width, height) !== true
+      ) {
+        this.parent.canvasCtx.fillRect(x, y, width, height)
+      }
     } else if (subencoding > 1 && subencoding < 17) {
       // Packed palette encoded tile
       // Read the palette

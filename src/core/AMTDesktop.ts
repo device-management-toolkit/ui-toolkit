@@ -8,6 +8,7 @@ import { TypeConverter } from '../core/Converter'
 import { isTruthy } from './Utilities/UtilityMethods'
 import { ZlibInflator } from './Utilities/ZlibInflator'
 import { FramePixels } from './ImageData/FramePixels'
+import { FramePresentation } from './ImageData/FramePresentation'
 /**
  * AMTDesktop represents the Desktop on the browser. Constructed using the canvas context.
  */
@@ -57,6 +58,7 @@ export class AMTDesktop extends Desktop {
   getDeskFocus: (el: string) => any
 
   readonly framePixels = new FramePixels()
+  readonly framePresentation = new FramePresentation()
   protocol = 2
 
   /**
@@ -92,6 +94,7 @@ export class AMTDesktop extends Desktop {
     console.log(`state change in AMTDesktop: ${state}`)
     if (state === 0) {
       this.frameRequests?.stop()
+      this.framePresentation.reset()
       // Clear Canvas
       this.canvasCtx.fillStyle = '#FFFFFF'
       this.canvasCtx.fillRect(0, 0, this.canvasCtx.canvas.width, this.canvasCtx.canvas.width)
@@ -100,6 +103,7 @@ export class AMTDesktop extends Desktop {
 
   start(): void {
     this.frameRequests?.stop()
+    this.framePresentation.reset()
     console.log('Starting desktop here')
     this.state = 0
     this.inflate.inflateReset()

@@ -19,13 +19,14 @@ export const ImageHelper = {
   putImage(parent: Desktop, x: number, y: number): void {
     if (parent.holding) return
     if (parent.framePixels?.isDecoding() === true) {
-      parent.framePixels.present(parent.canvasCtx, x, y)
+      parent.framePixels.present(parent.canvasCtx, x, y, parent.framePresentation)
       return
     }
 
     const xx = ImageHelper.arotX(parent, x, y)
     y = ImageHelper.arotY(parent, x, y)
     x = xx
+    if (parent.rotation === 0 && parent.framePresentation?.put(parent.canvasCtx, parent.spare, x, y) === true) return
     parent.canvasCtx.putImageData(parent.spare, x, y)
   },
 
@@ -165,6 +166,7 @@ export const ImageHelper = {
     }
     parent.canvasCtx.setTransform(1, 0, 0, 1, 0, 0)
     parent.canvasCtx.rotate((newrotation * 90 * Math.PI) / 180)
+    parent.framePresentation?.reset()
     parent.rotation = newrotation
     parent.canvasCtx.drawImage(parent.tcanvas, ImageHelper.rotX(parent, 0, 0), ImageHelper.rotY(parent, 0, 0))
 
