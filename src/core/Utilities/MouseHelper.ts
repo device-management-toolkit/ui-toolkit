@@ -124,8 +124,16 @@ export class MouseHelper {
     const fbW: number = c.width
     const fbH: number = c.height
     if (fbW <= 0 || fbH <= 0) return [0, 0]
-    const r = c.getBoundingClientRect()
-    if (r.width <=0 || r.height <= 0) return [0, 0]
+    const rect = c.getBoundingClientRect()
+    const borderX = c.clientLeft ?? 0
+    const borderY = c.clientTop ?? 0
+    const r = {
+      left: rect.left + borderX,
+      top: rect.top + borderY,
+      width: rect.width - 2 * borderX,
+      height: rect.height - 2 * borderY
+    }
+    if (r.width <= 0 || r.height <= 0) return [0, 0]
 
     let scaleX = r.width / fbW
     let scaleY = r.height / fbH

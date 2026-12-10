@@ -298,4 +298,14 @@ describe('MouseHelper.getFramebufferPosition maps the pointer onto the remote fr
     expect(m.getFramebufferPosition(at(10, 500))).toEqual([0, 355])
     expect(m.getFramebufferPosition(at(1920, 500))).toEqual([1023, 355])
   })
+  it('maps the inside edges of a bordered canvas to the framebuffer', () => {
+    const mouse = setup(100, 80, { left: 10, top: 20, width: 104, height: 86 })
+    Object.defineProperties(document.querySelector('canvas')!, {
+      clientLeft: { value: 2 },
+      clientTop: { value: 3 }
+    })
+    expect(mouse.getFramebufferPosition(at(12, 23))).toEqual([0, 0])
+    expect(mouse.getFramebufferPosition(at(111, 102))).toEqual([99, 79])
+  })
+
 })
