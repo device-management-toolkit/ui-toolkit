@@ -6,6 +6,7 @@
 import { type IModule } from './Interfaces'
 import { type FramePixels } from './ImageData/FramePixels'
 import { type FrameRequests } from './ImageData/FrameRequests'
+import { type FramePresentation } from './ImageData/FramePresentation'
 import { type Protocol } from './AMTRedirector'
 
 /**
@@ -34,6 +35,7 @@ class Desktop implements IModule {
   frameRequests?: FrameRequests
   inflate: any
   holding: boolean
+  framePresentation?: FramePresentation
   canvasCtx: CanvasRenderingContext2D
   tcanvas: HTMLCanvasElement
   width: number

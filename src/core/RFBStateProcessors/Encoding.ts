@@ -74,6 +74,7 @@ class Encoding implements IStateProcessor {
       }
 
       if (encoding === 0xffffff21) {
+        this.parent.framePresentation?.reset()
         // Desktop Size (0xFFFFFF21, -223)
         console.log('Desktop size')
         this.parent.canvasCtx.canvas.width = this.parent.ScreenWidth = this.parent.rwidth = this.parent.width = width
@@ -154,6 +155,7 @@ class Encoding implements IStateProcessor {
       this.parent.framePixels?.finish()
       if (--this.parent.state === 100) {
         console.debug('Frame completed. Update state and request new frame')
+        this.parent.framePresentation?.present(this.parent.canvasCtx)
         this.updateRFBState(4)
         if (this.parent.frameRequests?.complete() === true) return cmdSize
         const sendRefreshCallback = (): any => {
