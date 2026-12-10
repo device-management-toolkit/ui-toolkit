@@ -16,10 +16,14 @@ interface WorkerEvents {
 export class LegacyKvmWorker {
   private session = 0
   private events: WorkerEvents | null = null
+  private readonly visibilityChanged = (): void => {
+    this.post({ type: 'visibility', session: this.session, hidden: this.document.hidden })
+  }
 
   private constructor(
     private readonly worker: Worker,
-    private readonly url: string
+    private readonly url: string,
+    private readonly document: Document
   ) {
     worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
       const events = this.events
@@ -52,7 +56,7 @@ export class LegacyKvmWorker {
     try {
       worker = new Worker(url)
       const offscreen = canvas.transferControlToOffscreen()
-      const session = new LegacyKvmWorker(worker, url)
+      const session = new LegacyKvmWorker(worker, url, canvas.ownerDocument)
       session.post({ type: 'init', canvas: offscreen }, [offscreen])
       return session
     } catch {
@@ -64,7 +68,8 @@ export class LegacyKvmWorker {
 
   start(bpp: number, events: WorkerEvents): void {
     this.events = events
-    this.post({ type: 'start', session: ++this.session, bpp })
+    this.post({ type: 'start', session: ++this.session, bpp, hidden: this.document.hidden })
+    this.document.addEventListener('visibilitychange', this.visibilityChanged)
   }
 
   push(data: string): void {
@@ -74,11 +79,12 @@ export class LegacyKvmWorker {
   stop(): void {
     if (this.events == null) return
     this.events = null
+    this.document.removeEventListener('visibilitychange', this.visibilityChanged)
     this.post({ type: 'stop', session: this.session })
   }
 
   dispose(): void {
-    this.events = null
+    this.stop()
     this.worker.terminate()
     URL.revokeObjectURL(this.url)
   }

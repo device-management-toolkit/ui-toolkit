@@ -5,6 +5,7 @@
  **********************************************************************/
 import { type IModule } from './Interfaces'
 import { type FramePixels } from './ImageData/FramePixels'
+import { type FrameRequests } from './ImageData/FrameRequests'
 import { type Protocol } from './AMTRedirector'
 
 /**
@@ -30,6 +31,7 @@ class Desktop implements IModule {
   spare: ImageData
   sparecache: any
   frameRateDelay: number
+  frameRequests?: FrameRequests
   inflate: any
   holding: boolean
   canvasCtx: CanvasRenderingContext2D

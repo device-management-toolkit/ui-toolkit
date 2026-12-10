@@ -5,7 +5,8 @@
 
 export type WorkerRequest =
   | { type: 'init'; canvas: OffscreenCanvas }
-  | { type: 'start'; session: number; bpp: number }
+  | { type: 'start'; session: number; bpp: number; hidden: boolean }
+  | { type: 'visibility'; session: number; hidden: boolean }
   | { type: 'data'; session: number; data: string }
   | { type: 'stop'; session: number }
 

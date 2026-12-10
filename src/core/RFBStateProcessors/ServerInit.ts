@@ -82,7 +82,7 @@ class ServerInit implements IStateProcessor {
 
       this.parent.onStateChange(3)
       console.log('Start new frame.')
-      CommsHelper.sendRefresh(this.parent, this.wsSocket)
+      if (this.parent.frameRequests?.start() !== true) CommsHelper.sendRefresh(this.parent, this.wsSocket)
       // obj.timer = setInterval(obj.xxOnTimer, 50);
       this.parent.oldMouseX = -1 // Old mouse x position
 
