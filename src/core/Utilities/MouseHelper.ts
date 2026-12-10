@@ -14,6 +14,7 @@ import { isTruthy } from './UtilityMethods'
  * Mousehelper provides helper functions for handling mouse events. mouseup, mousedown, mousemove
  */
 export class MouseHelper {
+  private wheelDelta = 0
   parent: Desktop
   comm: ICommunicator
   MouseInputGrab: boolean
@@ -62,16 +63,7 @@ export class MouseHelper {
 
   mousemove(e: MouseEvent): boolean {
     if (this.parent.state !== 4) return true
-    const pos = this.getPositionOfControl(this.parent.canvasControl)
-    const [fbX, fbY] = this.getFramebufferPosition(e)
-    this.parent.lastMouseX = fbX
-    this.parent.lastMouseY = fbY
-
-    if (!isTruthy(this.parent.noMouseRotate)) {
-      this.parent.lastMouseX2 = ImageHelper.crotX(this.parent, this.parent.lastMouseX, this.parent.lastMouseY)
-      this.parent.lastMouseY = ImageHelper.crotY(this.parent, this.parent.lastMouseX, this.parent.lastMouseY)
-      this.parent.lastMouseX = this.parent.lastMouseX2
-    }
+    const pos = this.updatePointerPosition(e)
 
     const packet =
       String.fromCharCode(5, this.parent.buttonmask) +
@@ -97,6 +89,42 @@ export class MouseHelper {
     }
 
     return this.haltEvent(e)
+  }
+
+  wheel(e: WheelEvent): boolean {
+    if (this.parent.state < 4) return true
+    const scale = e.deltaMode === 1 ? 100 / 3 : e.deltaMode === 2 ? 800 : 1
+    this.wheelDelta += e.deltaY * scale
+    const steps = Math.trunc(this.wheelDelta / 100)
+    this.wheelDelta -= steps * 100
+    if (steps !== 0) {
+      this.updatePointerPosition(e)
+      const position =
+        TypeConverter.ShortToStr(this.parent.lastMouseX) + TypeConverter.ShortToStr(this.parent.lastMouseY)
+      const mask = this.parent.buttonmask
+      const wheelButton = steps < 0 ? 1 << 3 : 1 << 4
+      for (let i = 0; i < Math.min(Math.abs(steps), 5); i++) {
+        for (const buttonMask of [mask | wheelButton, mask]) {
+          const packet = String.fromCharCode(5, buttonMask) + position
+          this.moves.push(Uint8Array.from(packet, (character) => character.charCodeAt(0)))
+        }
+      }
+    }
+    return this.haltEvent(e)
+  }
+
+  private updatePointerPosition(e: MouseEvent): number[] {
+    const pos = this.getPositionOfControl(this.parent.canvasControl)
+    const [fbX, fbY] = this.getFramebufferPosition(e)
+    this.parent.lastMouseX = fbX
+    this.parent.lastMouseY = fbY
+
+    if (!isTruthy(this.parent.noMouseRotate)) {
+      this.parent.lastMouseX2 = ImageHelper.crotX(this.parent, this.parent.lastMouseX, this.parent.lastMouseY)
+      this.parent.lastMouseY = ImageHelper.crotY(this.parent, this.parent.lastMouseX, this.parent.lastMouseY)
+      this.parent.lastMouseX = this.parent.lastMouseX2
+    }
+    return pos
   }
 
   haltEvent(e: any): boolean {
