@@ -18,6 +18,10 @@ export const ImageHelper = {
    */
   putImage(parent: Desktop, x: number, y: number): void {
     if (parent.holding) return
+    if (parent.framePixels?.isDecoding() === true) {
+      parent.framePixels.present(parent.canvasCtx, x, y)
+      return
+    }
 
     const xx = ImageHelper.arotX(parent, x, y)
     y = ImageHelper.arotY(parent, x, y)
@@ -32,6 +36,10 @@ export const ImageHelper = {
    * @param ptr ptr into the image pixel data
    */
   setPixel(parent: Desktop, value: number, ptr: number): void {
+    if (parent.framePixels?.isDecoding() === true) {
+      parent.framePixels.write(ptr, value)
+      return
+    }
     let pp = ptr * 4
     let x: number
     let y: number

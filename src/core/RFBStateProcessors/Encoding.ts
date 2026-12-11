@@ -45,7 +45,14 @@ class Encoding implements IStateProcessor {
         }
 
         // Set the spare bitmap to the rigth size if it's not already. This allows us to recycle the spare most if not all the time.
-        if (this.parent.sparew !== width || this.parent.spareh !== height) {
+        const surface = this.parent.framePixels
+        const useSurface =
+          surface != null &&
+          this.parent.rotation === 0 &&
+          (this.parent.bpp === 1 || this.parent.bpp === 2) &&
+          surface.begin(this.parent.canvasCtx, x, y, width, height, this.parent.bpp)
+        if (!useSurface) surface?.finish()
+        if (!useSurface && (this.parent.sparew !== width || this.parent.spareh !== height)) {
           this.parent.sparew = this.parent.sparew2 = width
           this.parent.spareh = this.parent.spareh2 = height
 
@@ -142,6 +149,7 @@ class Encoding implements IStateProcessor {
         throw new Error(`Unknown Encoding: ${encoding}`)
       }
       // console.log('state ', this.parent.state, 'acc ', acc.length)
+      this.parent.framePixels?.finish()
       if (--this.parent.state === 100) {
         console.debug('Frame completed. Update state and request new frame')
         this.updateRFBState(4)

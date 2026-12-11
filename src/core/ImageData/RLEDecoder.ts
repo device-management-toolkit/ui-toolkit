@@ -8,6 +8,7 @@ import { type IRLEDecoder } from '../Interfaces'
 import { type Desktop } from '../Desktop'
 import { ImageHelper } from '../Utilities/ImageHelper'
 class RLEDecoder implements IRLEDecoder {
+  private readonly palette: number[] = []
   parent: Desktop
   constructor(parent: Desktop) {
     this.parent = parent
@@ -27,7 +28,8 @@ class RLEDecoder implements IRLEDecoder {
     let index
     let v: number
     let runlengthdecode
-    const palette: number[] = []
+    const palette = this.palette
+    palette.length = 0
     let rlecount = 0
     let runlength: number
     let i: number

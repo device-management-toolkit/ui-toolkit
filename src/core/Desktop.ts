@@ -4,6 +4,7 @@
  * Author : Ramu Bachala
  **********************************************************************/
 import { type IModule } from './Interfaces'
+import { type FramePixels } from './ImageData/FramePixels'
 import { type Protocol } from './AMTRedirector'
 
 /**
@@ -25,6 +26,7 @@ class Desktop implements IModule {
   spareh: number
   sparew2: number
   spareh2: number
+  framePixels?: FramePixels
   spare: ImageData
   sparecache: any
   frameRateDelay: number
