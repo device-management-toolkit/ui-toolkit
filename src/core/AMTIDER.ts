@@ -98,8 +98,8 @@ export class AMTIDER {
     console.log('Send sector stats')
     if (typeof this.sectorStats === 'function') {
       console.log('IDE-R sectorStats')
-      this.sectorStats(0, 0, this.floppy != null ? this.floppy.size >> 9 : 0, 0, 0)
-      this.sectorStats(0, 1, this.cdrom != null ? this.cdrom.size >> 11 : 0, 0, 0)
+      this.sectorStats(0, 0, this.floppy != null ? Math.floor(this.floppy.size / 512) : 0, 0, 0)
+      this.sectorStats(0, 1, this.cdrom != null ? Math.floor(this.cdrom.size / 2048) : 0, 0, 0)
     }
   }
 
@@ -320,14 +320,14 @@ export class AMTIDER {
       console.debug(`dev in sendDiskData 0xA0: ${dev}`)
       media = this.floppy
       if (this.floppy != null) {
-        mediaBlocks = this.floppy.size >> 9
+        mediaBlocks = Math.floor(this.floppy.size / 512)
       }
     } else {
       // if (dev == 0xB0) { //176 cdrom
       console.debug(`dev in sendDiskData 0xB0: ${dev}`)
       media = this.cdrom
       if (this.cdrom != null) {
-        mediaBlocks = this.cdrom.size >> 11
+        mediaBlocks = Math.floor(this.cdrom.size / 2048)
       }
     }
 
@@ -346,11 +346,11 @@ export class AMTIDER {
     }
 
     if (dev === 0xa0) {
-      lba <<= 9
-      len <<= 9
+      lba *= 512
+      len *= 512
     } else {
-      lba <<= 11
-      len <<= 11
+      lba *= 2048
+      len *= 2048
     }
     if (this.g_media != null) {
       // Queue read operation
