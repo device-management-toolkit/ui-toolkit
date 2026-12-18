@@ -366,5 +366,47 @@ describe('AMTIDER', () => {
       amtIder.sendDiskData(0xa0, 0, 1, 0)
       expect(amtIder.g_readQueue.length).toBe(1)
     })
+
+    describe('media larger than 2 GiB (no 32-bit shifts)', () => {
+      const GiB = 1024 ** 3
+
+      it.each([
+        { name: 'CD-ROM 3 GiB', dev: 0xb0, size: 3 * GiB, sector: 2048 },
+        { name: 'CD-ROM 5 GiB', dev: 0xb0, size: 5 * GiB, sector: 2048 },
+        { name: 'floppy 3 GiB', dev: 0xa0, size: 3 * GiB, sector: 512 },
+        { name: 'floppy 5 GiB', dev: 0xa0, size: 5 * GiB, sector: 512 }
+      ])('should accept the last block and queue a 64-bit byte offset ($name)', ({ dev, size, sector }) => {
+        const media: any = { size }
+        if (dev === 0xa0) {
+          amtIder.floppy = media
+        } else {
+          amtIder.cdrom = media
+        }
+        const blocks = size / sector
+        const lba = blocks - 1
+        amtIder.g_media = new Blob() // force the read to be queued
+        amtIder.sendDiskData(dev, lba, 1, 0)
+        expect(sendCommandEndResponseSpy).not.toHaveBeenCalled()
+        expect(amtIder.sectorStats).toHaveBeenCalledWith(1, dev === 0xa0 ? 0 : 1, blocks, lba, 1)
+        expect(amtIder.g_readQueue).toHaveLength(1)
+        expect(amtIder.g_readQueue[0].lba).toBe(lba * sector)
+        expect(amtIder.g_readQueue[0].len).toBe(sector)
+      })
+
+      it('should reject a read behind the end of a 3 GiB CD-ROM', () => {
+        amtIder.cdrom = { size: 3 * GiB } as any
+        amtIder.sendDiskData(0xb0, (3 * GiB) / 2048, 1, 0)
+        expect(sendCommandEndResponseSpy).toHaveBeenCalledWith(true, 0x05, 0xb0, 0x21, 0x00)
+      })
+
+      it('should report the full block count of a 3 GiB CD-ROM and 5 GiB floppy at session start', () => {
+        amtIder.cdrom = { size: 3 * GiB } as any
+        amtIder.floppy = { size: 5 * GiB } as any
+        amtIder.sectorStats = vi.fn()
+        amtIder.start()
+        expect(amtIder.sectorStats).toHaveBeenCalledWith(0, 0, (5 * GiB) / 512, 0, 0)
+        expect(amtIder.sectorStats).toHaveBeenCalledWith(0, 1, (3 * GiB) / 2048, 0, 0)
+      })
+    })
   })
 })
