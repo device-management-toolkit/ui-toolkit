@@ -31,6 +31,10 @@ export class AMTIDER {
   rx_timeout = 30000 // Default 30000
   tx_timeout = 0 // Default 0
   heartbeat = 20000 // Default 20000
+  // Interval (ms) of the KEEPALIVEPING (0x44) sent to the firmware while the session is open.
+  // Without it the firmware closes an idle session after about 2 x rx_timeout. 0 disables the keep-alive.
+  keepAliveInterval = 10000
+  private keepAliveTimer: ReturnType<typeof setInterval> | null = null
   version = 1
   acc = ''
   inSequence = 0
@@ -101,10 +105,28 @@ export class AMTIDER {
       this.sectorStats(0, 0, this.floppy != null ? this.floppy.size >> 9 : 0, 0, 0)
       this.sectorStats(0, 1, this.cdrom != null ? this.cdrom.size >> 11 : 0, 0, 0)
     }
+    this.startKeepAlive()
+  }
+
+  private startKeepAlive(): void {
+    this.stopKeepAlive()
+    if (this.keepAliveInterval > 0) {
+      this.keepAliveTimer = setInterval(() => {
+        this.sendCommand(0x44) // KEEPALIVEPING
+      }, this.keepAliveInterval)
+    }
+  }
+
+  private stopKeepAlive(): void {
+    if (this.keepAliveTimer != null) {
+      clearInterval(this.keepAliveTimer)
+      this.keepAliveTimer = null
+    }
   }
 
   stop(): void {
     console.log('IDER-Stop')
+    this.stopKeepAlive()
     this.amtRedirector.stop()
   }
 

@@ -74,6 +74,61 @@ describe('AMTIDER', () => {
     expect(stopSpy).toHaveBeenCalled()
   })
 
+  describe('AMTIDER keep-alive', () => {
+    let sendCommandSpy: MockInstance
+    beforeEach(() => {
+      vi.useFakeTimers()
+      sendCommandSpy = vi.spyOn(amtIder, 'sendCommand').mockImplementation(() => {})
+      vi.spyOn(amtRedirector, 'stop').mockImplementation(() => {})
+    })
+    afterEach(() => {
+      amtIder.stop()
+      vi.useRealTimers()
+    })
+    const pings = (): number => sendCommandSpy.mock.calls.filter((c) => c[0] === 0x44).length
+
+    it('should send KEEPALIVEPING (0x44) every 10 s by default after start', () => {
+      amtIder.start()
+      expect(pings()).toBe(0)
+      vi.advanceTimersByTime(9999)
+      expect(pings()).toBe(0)
+      vi.advanceTimersByTime(1)
+      expect(pings()).toBe(1)
+      vi.advanceTimersByTime(30000)
+      expect(pings()).toBe(4)
+    })
+
+    it('should use the configured interval', () => {
+      amtIder.keepAliveInterval = 2000
+      amtIder.start()
+      vi.advanceTimersByTime(6000)
+      expect(pings()).toBe(3)
+    })
+
+    it('should not send keep-alive when the interval is 0', () => {
+      amtIder.keepAliveInterval = 0
+      amtIder.start()
+      vi.advanceTimersByTime(60000)
+      expect(pings()).toBe(0)
+    })
+
+    it('should stop sending keep-alive after stop()', () => {
+      amtIder.start()
+      vi.advanceTimersByTime(10000)
+      expect(pings()).toBe(1)
+      amtIder.stop()
+      vi.advanceTimersByTime(60000)
+      expect(pings()).toBe(1)
+    })
+
+    it('should not run two timers when start() is called twice', () => {
+      amtIder.start()
+      amtIder.start()
+      vi.advanceTimersByTime(10000)
+      expect(pings()).toBe(1)
+    })
+  })
+
   describe('AMTIDER processData', () => {
     it('should return', () => {
       const binaryData = Buffer.alloc(30).toString()
