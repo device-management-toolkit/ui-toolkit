@@ -53,7 +53,7 @@
     "jsdom": "^31.0.0",
     "prettier-config-standard": "^7.0.0",
     "prettier-plugin-multiline-arrays": "^4.0.3",
-    "ts-loader": "^9.2.3",
+    "ts-loader": "^10.0.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.31.1",
     "vitest": "^5.0.0",
